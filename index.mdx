@@ -1,97 +1,42 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "Endl Partner documentation"
+description: "Move money programmatically — wallets, quotes, recipients, accounts, transactions, and webhooks"
 ---
 
-## Setting up
+Build payouts on Endl. Price a transfer, fund it, submit it, and get told when it lands.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
+<Card title="Start with the API reference" icon="rocket" href="/api-reference/introduction" horizontal>
+  Base URLs, authentication, and a walkthrough of a typical payout.
 </Card>
 
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
+## Core concepts
 
 <Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+  <Card title="Authentication" icon="key" href="/api-reference/authentication">
+    Every request carries `X-API-KEY` and `X-API-SECRET`. Permissions are per key.
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Response envelope" icon="box" href="/api-reference/errors">
+    One shape for every response, success or error, and which codes are worth retrying.
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Quotes and transactions" icon="arrow-right-arrow-left" href="/api-reference/quotes/generate-quote">
+    Fix a rate, confirm it, fund it, then submit.
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Recipients" icon="user-check" href="/api-reference/recipients/add-recipient">
+    Required fields vary by currency and rail — ask before you collect.
   </Card>
 </Columns>
 
-## Create beautiful pages
+## Get events instead of polling
 
-Everything you need to create world-class documentation.
+<Card title="Webhooks" icon="webhook" href="/webhooks/overview" horizontal>
+  Subscribe to signed events over PUSH, or poll the PULL feed. Verify every delivery, and inspect each attempt.
+</Card>
 
 <Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
+  <Card title="Verify signatures" icon="shield-check" href="/webhooks/signature-verification">
+    HMAC-SHA512 over the raw body, with copy-paste Python and Node examples.
   </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
+  <Card title="Event catalogue" icon="table-list" href="/webhooks/reference">
+    Every event type, delivery status, error class, and limit.
   </Card>
 </Columns>
-
-## Need inspiration?
-
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>

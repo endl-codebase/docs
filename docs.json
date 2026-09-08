@@ -1,11 +1,11 @@
 {
   "$schema": "https://mintlify.com/docs.json",
   "theme": "mint",
-  "name": "Mint Starter Kit",
+  "name": "Endl",
   "colors": {
-    "primary": "#16A34A",
-    "light": "#07C983",
-    "dark": "#15803D"
+    "primary": "#0C7C72",
+    "light": "#34D1C1",
+    "dark": "#095F58"
   },
   "favicon": "/favicon.svg",
   "navigation": {
@@ -14,109 +14,133 @@
         "tab": "Guides",
         "groups": [
           {
-            "group": "Getting started",
+            "group": "Get started",
             "pages": [
-              "index",
-              "quickstart",
-              "development"
-            ]
-          },
-          {
-            "group": "Customization",
-            "pages": [
-              "essentials/settings",
-              "essentials/navigation"
-            ]
-          },
-          {
-            "group": "Writing content",
-            "pages": [
-              "essentials/markdown",
-              "essentials/code",
-              "essentials/images",
-              "essentials/reusable-snippets"
-            ]
-          },
-          {
-            "group": "AI tools",
-            "pages": [
-              "ai-tools/cursor",
-              "ai-tools/claude-code",
-              "ai-tools/windsurf"
+              "index"
             ]
           }
         ]
       },
       {
         "tab": "API reference",
+        "openapi": "api-reference/endl-partner-api.json",
         "groups": [
           {
-            "group": "API documentation",
+            "group": "Getting started",
             "pages": [
-              "api-reference/introduction"
+              "api-reference/introduction",
+              "api-reference/authentication",
+              "api-reference/errors"
             ]
           },
           {
-            "group": "Endpoint examples",
+            "group": "Wallets",
             "pages": [
-              "api-reference/endpoint/get",
-              "api-reference/endpoint/create",
-              "api-reference/endpoint/delete",
-              "api-reference/endpoint/webhook"
+              "api-reference/wallets/list-wallets",
+              "api-reference/wallets/create-wallet",
+              "api-reference/wallets/get-wallet",
+              "api-reference/wallets/update-wallet",
+              "api-reference/wallets/delete-wallet",
+              "api-reference/wallets/create-wallet-on-network"
+            ]
+          },
+          {
+            "group": "Quotes",
+            "pages": [
+              "api-reference/quotes/generate-quote",
+              "api-reference/quotes/get-quote"
+            ]
+          },
+          {
+            "group": "Recipients",
+            "pages": [
+              "api-reference/recipients/add-recipient",
+              "api-reference/recipients/list-recipients",
+              "api-reference/recipients/get-recipient",
+              "api-reference/recipients/update-recipient",
+              "api-reference/recipients/delete-recipient",
+              "api-reference/recipients/list-supported-rails",
+              "api-reference/recipients/get-counterparty-checks"
+            ]
+          },
+          {
+            "group": "Accounts",
+            "pages": [
+              "api-reference/accounts/open-account",
+              "api-reference/accounts/list-accounts",
+              "api-reference/accounts/list-accounts-available-for-opening",
+              "api-reference/accounts/get-account",
+              "api-reference/accounts/get-account-balance",
+              "api-reference/accounts/get-account-activity",
+              "api-reference/accounts/activate-account",
+              "api-reference/accounts/deactivate-account"
+            ]
+          },
+          {
+            "group": "Transactions",
+            "pages": [
+              "api-reference/transactions/create-pre-transaction",
+              "api-reference/transactions/submit-transaction",
+              "api-reference/transactions/get-transaction",
+              "api-reference/transactions/list-transactions",
+              "api-reference/transactions/get-transaction-metadata",
+              "api-reference/transactions/list-purpose-codes",
+              "api-reference/transactions/upload-invoice"
+            ]
+          },
+          {
+            "group": "Reference data",
+            "pages": [
+              "api-reference/reference/list-currencies",
+              "api-reference/reference/list-countries",
+              "api-reference/reference/get-usd-fx-rates",
+              "api-reference/reference/list-occupations",
+              "api-reference/reference/list-rails",
+              "api-reference/reference/get-recipient-required-fields"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Webhooks",
+        "groups": [
+          {
+            "group": "Get started",
+            "pages": [
+              "webhooks/overview",
+              "webhooks/authentication",
+              "webhooks/signature-verification"
+            ]
+          },
+          {
+            "group": "Endpoints",
+            "pages": [
+              "webhooks/subscriptions",
+              "webhooks/deliveries",
+              "webhooks/pull-feed"
+            ]
+          },
+          {
+            "group": "Conventions",
+            "pages": [
+              "webhooks/pagination",
+              "webhooks/errors",
+              "webhooks/reference"
             ]
           }
         ]
       }
-    ],
-    "global": {
-      "anchors": [
-        {
-          "anchor": "Documentation",
-          "href": "https://mintlify.com/docs",
-          "icon": "book-open-cover"
-        },
-        {
-          "anchor": "Blog",
-          "href": "https://mintlify.com/blog",
-          "icon": "newspaper"
-        }
-      ]
-    }
-  },
-  "logo": {
-    "light": "/logo/light.svg",
-    "dark": "/logo/dark.svg"
-  },
-  "navbar": {
-    "links": [
-      {
-        "label": "Support",
-        "href": "mailto:hi@mintlify.com"
-      }
-    ],
-    "primary": {
-      "type": "button",
-      "label": "Dashboard",
-      "href": "https://dashboard.mintlify.com"
-    }
+    ]
   },
   "contextual": {
     "options": [
-     "copy",
-     "view",
-     "chatgpt",
-     "claude",
-     "perplexity",
-     "mcp",
-     "cursor",
-     "vscode"
-   ]
-  },
-  "footer": {
-    "socials": {
-      "x": "https://x.com/mintlify",
-      "github": "https://github.com/mintlify",
-      "linkedin": "https://linkedin.com/company/mintlify"
-    }
+      "copy",
+      "view",
+      "chatgpt",
+      "claude",
+      "mcp",
+      "cursor",
+      "vscode"
+    ]
   }
 }

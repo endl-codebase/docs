@@ -1,0 +1,5209 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Endl Partner API",
+    "version": "0",
+    "description": "REST API for Endl partners: wallets, quotes, recipients, accounts and transactions.\n\nAll endpoints are authenticated with `X-API-KEY` and `X-API-SECRET`, are scoped to the partner that owns the credential, and return the standard response envelope."
+  },
+  "servers": [
+    {
+      "url": "https://qa-api.endl.xyz",
+      "description": "QA"
+    }
+  ],
+  "security": [
+    {
+      "apiKey": [],
+      "apiSecret": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Wallets",
+      "description": "Create and manage user wallets."
+    },
+    {
+      "name": "Quotes",
+      "description": "Price a transfer before submitting it."
+    },
+    {
+      "name": "Recipients",
+      "description": "Manage the parties a user pays out to."
+    },
+    {
+      "name": "Accounts",
+      "description": "Open and inspect user accounts."
+    },
+    {
+      "name": "Transactions",
+      "description": "Fund, submit, and track transfers."
+    },
+    {
+      "name": "Reference",
+      "description": "Static catalogues: currencies, countries, rates, rails, codes."
+    }
+  ],
+  "paths": {
+    "/api/v0/wallets/{userId}": {
+      "get": {
+        "tags": [
+          "Wallets"
+        ],
+        "summary": "List wallets",
+        "description": "Returns every wallet belonging to the user.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "SUCCESS",
+                        "ERROR"
+                      ],
+                      "example": "SUCCESS"
+                    },
+                    "data": {
+                      "type": [
+                        "object",
+                        "array",
+                        "null"
+                      ],
+                      "description": "Successful responses share the standard envelope. The shape of `data` for this endpoint is not yet captured in this specification \u2014 see the note on the [API reference overview](/api-reference/introduction)."
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed, or the API key lacks the required permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such resource, or it belongs to another partner.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the resource.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Credentials could not be verified right now. Retry with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "description": "Identifier of the end user the resource belongs to.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "8f14e45f-ceea-467a-9a3f-1b2c0d4e5f60"
+            }
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Wallets"
+        ],
+        "summary": "Create wallet",
+        "description": "Creates a wallet for the user on the given network.",
+        "responses": {
+          "201": {
+            "description": "Wallet created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 201
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Wallet created"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "SUCCESS",
+                        "ERROR"
+                      ],
+                      "example": "SUCCESS"
+                    },
+                    "data": {
+                      "type": [
+                        "object",
+                        "array",
+                        "null"
+                      ],
+                      "description": "Successful responses share the standard envelope. The shape of `data` for this endpoint is not yet captured in this specification \u2014 see the note on the [API reference overview](/api-reference/introduction)."
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed, or the API key lacks the required permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such resource, or it belongs to another partner.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the resource.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Credentials could not be verified right now. Retry with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "description": "Identifier of the end user the resource belongs to.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "8f14e45f-ceea-467a-9a3f-1b2c0d4e5f60"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "network": {
+                    "type": "string",
+                    "description": "Blockchain network the wallet is created on."
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "Human-readable label for the wallet."
+                  }
+                },
+                "required": [
+                  "network"
+                ]
+              },
+              "example": {
+                "network": "Base",
+                "name": "Primary"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v0/wallets/{userId}/{walletId}": {
+      "get": {
+        "tags": [
+          "Wallets"
+        ],
+        "summary": "Get wallet",
+        "description": "Returns a single wallet by id.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "SUCCESS",
+                        "ERROR"
+                      ],
+                      "example": "SUCCESS"
+                    },
+                    "data": {
+                      "type": [
+                        "object",
+                        "array",
+                        "null"
+                      ],
+                      "description": "Successful responses share the standard envelope. The shape of `data` for this endpoint is not yet captured in this specification \u2014 see the note on the [API reference overview](/api-reference/introduction)."
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed, or the API key lacks the required permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such resource, or it belongs to another partner.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the resource.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Credentials could not be verified right now. Retry with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "description": "Identifier of the end user the resource belongs to.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "8f14e45f-ceea-467a-9a3f-1b2c0d4e5f60"
+            }
+          },
+          {
+            "name": "walletId",
+            "in": "path",
+            "required": true,
+            "description": "Identifier of the wallet.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "b7c1a2d3-4e5f-4a6b-8c9d-0e1f2a3b4c5d"
+            }
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "Wallets"
+        ],
+        "summary": "Update wallet",
+        "description": "Updates mutable wallet attributes such as its name. Omitted fields are left unchanged.",
+        "responses": {
+          "200": {
+            "description": "Wallet updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Wallet updated"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "SUCCESS",
+                        "ERROR"
+                      ],
+                      "example": "SUCCESS"
+                    },
+                    "data": {
+                      "type": [
+                        "object",
+                        "array",
+                        "null"
+                      ],
+                      "description": "Successful responses share the standard envelope. The shape of `data` for this endpoint is not yet captured in this specification \u2014 see the note on the [API reference overview](/api-reference/introduction)."
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed, or the API key lacks the required permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such resource, or it belongs to another partner.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the resource.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Credentials could not be verified right now. Retry with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "description": "Identifier of the end user the resource belongs to.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "8f14e45f-ceea-467a-9a3f-1b2c0d4e5f60"
+            }
+          },
+          {
+            "name": "walletId",
+            "in": "path",
+            "required": true,
+            "description": "Identifier of the wallet.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "b7c1a2d3-4e5f-4a6b-8c9d-0e1f2a3b4c5d"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "New label for the wallet."
+                  }
+                }
+              },
+              "example": {
+                "name": "Renamed wallet"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Wallets"
+        ],
+        "summary": "Delete wallet",
+        "description": "Deletes a wallet.",
+        "responses": {
+          "200": {
+            "description": "Wallet deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Wallet deleted"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "SUCCESS",
+                        "ERROR"
+                      ],
+                      "example": "SUCCESS"
+                    },
+                    "data": {
+                      "type": [
+                        "object",
+                        "array",
+                        "null"
+                      ],
+                      "description": "Successful responses share the standard envelope. The shape of `data` for this endpoint is not yet captured in this specification \u2014 see the note on the [API reference overview](/api-reference/introduction)."
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed, or the API key lacks the required permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such resource, or it belongs to another partner.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the resource.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Credentials could not be verified right now. Retry with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "description": "Identifier of the end user the resource belongs to.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "8f14e45f-ceea-467a-9a3f-1b2c0d4e5f60"
+            }
+          },
+          {
+            "name": "walletId",
+            "in": "path",
+            "required": true,
+            "description": "Identifier of the wallet.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "b7c1a2d3-4e5f-4a6b-8c9d-0e1f2a3b4c5d"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v0/wallets/{userId}/{walletId}/create-on-network": {
+      "post": {
+        "tags": [
+          "Wallets"
+        ],
+        "summary": "Create wallet on network",
+        "description": "Provisions an existing wallet on an additional blockchain network.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "SUCCESS",
+                        "ERROR"
+                      ],
+                      "example": "SUCCESS"
+                    },
+                    "data": {
+                      "type": [
+                        "object",
+                        "array",
+                        "null"
+                      ],
+                      "description": "Successful responses share the standard envelope. The shape of `data` for this endpoint is not yet captured in this specification \u2014 see the note on the [API reference overview](/api-reference/introduction)."
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed, or the API key lacks the required permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such resource, or it belongs to another partner.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the resource.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Credentials could not be verified right now. Retry with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "description": "Identifier of the end user the resource belongs to.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "8f14e45f-ceea-467a-9a3f-1b2c0d4e5f60"
+            }
+          },
+          {
+            "name": "walletId",
+            "in": "path",
+            "required": true,
+            "description": "Identifier of the wallet.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "b7c1a2d3-4e5f-4a6b-8c9d-0e1f2a3b4c5d"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "network": {
+                    "type": "string",
+                    "description": "Additional network to provision the wallet on."
+                  }
+                },
+                "required": [
+                  "network"
+                ]
+              },
+              "example": {
+                "network": "Arbitrum"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v0/quotes/{userId}/generate": {
+      "post": {
+        "tags": [
+          "Quotes"
+        ],
+        "summary": "Generate quote",
+        "description": "Prices a transfer and returns a quote. Requires the `quotes` permission.\n\nA quote fixes the FX rate and fees for a short window; confirm it with [Create pre-transaction](/api-reference/transactions/create-pre-transaction) before it expires.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "SUCCESS",
+                        "ERROR"
+                      ],
+                      "example": "SUCCESS"
+                    },
+                    "data": {
+                      "type": [
+                        "object",
+                        "array",
+                        "null"
+                      ],
+                      "description": "Successful responses share the standard envelope. The shape of `data` for this endpoint is not yet captured in this specification \u2014 see the note on the [API reference overview](/api-reference/introduction)."
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed, or the API key lacks the required permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such resource, or it belongs to another partner.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the resource.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Credentials could not be verified right now. Retry with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "description": "Identifier of the end user the resource belongs to.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "8f14e45f-ceea-467a-9a3f-1b2c0d4e5f60"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "sourceCurrency": {
+                    "type": "string",
+                    "description": "Currency being sent."
+                  },
+                  "destinationCurrency": {
+                    "type": "string",
+                    "description": "Currency the recipient receives."
+                  },
+                  "sourceAmount": {
+                    "type": "string",
+                    "description": "Amount to send, as a decimal string."
+                  },
+                  "recipientId": {
+                    "type": "string",
+                    "description": "Recipient the funds are destined for."
+                  },
+                  "endlTransactionMode": {
+                    "type": "string",
+                    "description": "Transfer mode, for example `STABLE_COIN_TO_FIAT`."
+                  }
+                },
+                "required": [
+                  "sourceCurrency",
+                  "destinationCurrency",
+                  "sourceAmount",
+                  "endlTransactionMode"
+                ]
+              },
+              "example": {
+                "sourceCurrency": "USD",
+                "destinationCurrency": "INR",
+                "sourceAmount": "100",
+                "recipientId": "d4e5f6a7-8b9c-4d0e-1f2a-3b4c5d6e7f80",
+                "endlTransactionMode": "STABLE_COIN_TO_FIAT"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v0/quotes/{userId}/{quoteId}": {
+      "get": {
+        "tags": [
+          "Quotes"
+        ],
+        "summary": "Get quote",
+        "description": "Returns a previously generated quote.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "SUCCESS",
+                        "ERROR"
+                      ],
+                      "example": "SUCCESS"
+                    },
+                    "data": {
+                      "type": [
+                        "object",
+                        "array",
+                        "null"
+                      ],
+                      "description": "Successful responses share the standard envelope. The shape of `data` for this endpoint is not yet captured in this specification \u2014 see the note on the [API reference overview](/api-reference/introduction)."
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed, or the API key lacks the required permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such resource, or it belongs to another partner.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the resource.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Credentials could not be verified right now. Retry with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "description": "Identifier of the end user the resource belongs to.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "8f14e45f-ceea-467a-9a3f-1b2c0d4e5f60"
+            }
+          },
+          {
+            "name": "quoteId",
+            "in": "path",
+            "required": true,
+            "description": "Identifier of the quote.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "e5f6a7b8-9c0d-4e1f-2a3b-4c5d6e7f8091"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v0/currencies": {
+      "get": {
+        "tags": [
+          "Reference"
+        ],
+        "summary": "List currencies",
+        "description": "Returns the currencies Endl supports.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "SUCCESS",
+                        "ERROR"
+                      ],
+                      "example": "SUCCESS"
+                    },
+                    "data": {
+                      "type": [
+                        "object",
+                        "array",
+                        "null"
+                      ],
+                      "description": "Successful responses share the standard envelope. The shape of `data` for this endpoint is not yet captured in this specification \u2014 see the note on the [API reference overview](/api-reference/introduction)."
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed, or the API key lacks the required permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such resource, or it belongs to another partner.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the resource.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Credentials could not be verified right now. Retry with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v0/countries": {
+      "get": {
+        "tags": [
+          "Reference"
+        ],
+        "summary": "List countries",
+        "description": "Returns the countries Endl supports.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "SUCCESS",
+                        "ERROR"
+                      ],
+                      "example": "SUCCESS"
+                    },
+                    "data": {
+                      "type": [
+                        "object",
+                        "array",
+                        "null"
+                      ],
+                      "description": "Successful responses share the standard envelope. The shape of `data` for this endpoint is not yet captured in this specification \u2014 see the note on the [API reference overview](/api-reference/introduction)."
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed, or the API key lacks the required permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such resource, or it belongs to another partner.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the resource.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Credentials could not be verified right now. Retry with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v0/rates": {
+      "get": {
+        "tags": [
+          "Reference"
+        ],
+        "summary": "Get USD FX rates",
+        "description": "Returns reference FX rates quoted against USD.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "SUCCESS",
+                        "ERROR"
+                      ],
+                      "example": "SUCCESS"
+                    },
+                    "data": {
+                      "type": [
+                        "object",
+                        "array",
+                        "null"
+                      ],
+                      "description": "Successful responses share the standard envelope. The shape of `data` for this endpoint is not yet captured in this specification \u2014 see the note on the [API reference overview](/api-reference/introduction)."
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed, or the API key lacks the required permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such resource, or it belongs to another partner.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the resource.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Credentials could not be verified right now. Retry with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v0/occupations": {
+      "get": {
+        "tags": [
+          "Reference"
+        ],
+        "summary": "List occupations",
+        "description": "Returns the occupation catalogue, based on the ISCO-08 standard classification.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "SUCCESS",
+                        "ERROR"
+                      ],
+                      "example": "SUCCESS"
+                    },
+                    "data": {
+                      "type": [
+                        "object",
+                        "array",
+                        "null"
+                      ],
+                      "description": "Successful responses share the standard envelope. The shape of `data` for this endpoint is not yet captured in this specification \u2014 see the note on the [API reference overview](/api-reference/introduction)."
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed, or the API key lacks the required permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such resource, or it belongs to another partner.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the resource.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Credentials could not be verified right now. Retry with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v0/rails": {
+      "get": {
+        "tags": [
+          "Reference"
+        ],
+        "summary": "List rails",
+        "description": "Returns the payout rails available for a user, optionally narrowed to one destination country.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "SUCCESS",
+                        "ERROR"
+                      ],
+                      "example": "SUCCESS"
+                    },
+                    "data": {
+                      "type": [
+                        "object",
+                        "array",
+                        "null"
+                      ],
+                      "description": "Successful responses share the standard envelope. The shape of `data` for this endpoint is not yet captured in this specification \u2014 see the note on the [API reference overview](/api-reference/introduction)."
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed, or the API key lacks the required permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such resource, or it belongs to another partner.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the resource.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Credentials could not be verified right now. Retry with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "query",
+            "required": true,
+            "description": "Identifier of the end user.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "8f14e45f-ceea-467a-9a3f-1b2c0d4e5f60"
+            }
+          },
+          {
+            "name": "countryId",
+            "in": "query",
+            "required": false,
+            "description": "Restrict results to a single destination country.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v0/recipients/required-fields": {
+      "get": {
+        "tags": [
+          "Reference"
+        ],
+        "summary": "Get recipient required fields",
+        "description": "Returns the fields required to create a recipient for a given currency, together with their validation rules. Call this before [Add recipient](/api-reference/recipients/add-recipient) so you collect exactly what the rail needs.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "SUCCESS",
+                        "ERROR"
+                      ],
+                      "example": "SUCCESS"
+                    },
+                    "data": {
+                      "type": [
+                        "object",
+                        "array",
+                        "null"
+                      ],
+                      "description": "Successful responses share the standard envelope. The shape of `data` for this endpoint is not yet captured in this specification \u2014 see the note on the [API reference overview](/api-reference/introduction)."
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed, or the API key lacks the required permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such resource, or it belongs to another partner.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the resource.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Credentials could not be verified right now. Retry with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "currency",
+            "in": "query",
+            "required": true,
+            "description": "Destination currency.",
+            "schema": {
+              "type": "string",
+              "example": "USD"
+            }
+          },
+          {
+            "name": "rail",
+            "in": "query",
+            "required": false,
+            "description": "Restrict results to a single payout rail.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v0/recipients/{userId}": {
+      "post": {
+        "tags": [
+          "Recipients"
+        ],
+        "summary": "Add recipient",
+        "description": "Creates a recipient the user can pay out to. Requires the `recipients` permission.\n\nRequired fields vary by currency and rail \u2014 call [Get recipient required fields](/api-reference/reference/get-recipient-required-fields) first. The example below is an INR bank recipient on the IMPS rail.",
+        "responses": {
+          "201": {
+            "description": "Recipient created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 201
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Recipient created"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "SUCCESS",
+                        "ERROR"
+                      ],
+                      "example": "SUCCESS"
+                    },
+                    "data": {
+                      "type": [
+                        "object",
+                        "array",
+                        "null"
+                      ],
+                      "description": "Successful responses share the standard envelope. The shape of `data` for this endpoint is not yet captured in this specification \u2014 see the note on the [API reference overview](/api-reference/introduction)."
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed, or the API key lacks the required permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such resource, or it belongs to another partner.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the resource.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Credentials could not be verified right now. Retry with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "description": "Identifier of the end user the resource belongs to.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "8f14e45f-ceea-467a-9a3f-1b2c0d4e5f60"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "alias": {
+                    "type": "string",
+                    "description": "Label for the recipient."
+                  },
+                  "type": {
+                    "type": "string",
+                    "description": "`BUSINESS` or `INDIVIDUAL`."
+                  },
+                  "currency": {
+                    "type": "string",
+                    "description": "Currency the recipient is paid in."
+                  },
+                  "payoutRail": {
+                    "type": "string",
+                    "description": "Rail used to reach the recipient."
+                  },
+                  "bankName": {
+                    "type": "string",
+                    "description": "Receiving bank name."
+                  },
+                  "bankAccountNumber": {
+                    "type": "string",
+                    "description": "Receiving account number."
+                  },
+                  "ifsc": {
+                    "type": "string",
+                    "description": "Rail-specific bank code \u2014 IFSC for Indian rails."
+                  },
+                  "recipientCountry": {
+                    "type": "string",
+                    "description": "ISO-3166 alpha-3 country code."
+                  }
+                },
+                "required": [
+                  "alias",
+                  "type",
+                  "currency",
+                  "payoutRail",
+                  "recipientCountry"
+                ]
+              },
+              "example": {
+                "alias": "Acme Corp",
+                "type": "BUSINESS",
+                "currency": "INR",
+                "payoutRail": "IMPS",
+                "bankName": "HDFC",
+                "bankAccountNumber": "1234567890",
+                "ifsc": "HDFC0001234",
+                "recipientCountry": "IND"
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Recipients"
+        ],
+        "summary": "Update recipient",
+        "description": "Updates a recipient. Include the recipient's `id` in the body; omitted fields are left unchanged.",
+        "responses": {
+          "200": {
+            "description": "Recipient updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Recipient updated"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "SUCCESS",
+                        "ERROR"
+                      ],
+                      "example": "SUCCESS"
+                    },
+                    "data": {
+                      "type": [
+                        "object",
+                        "array",
+                        "null"
+                      ],
+                      "description": "Successful responses share the standard envelope. The shape of `data` for this endpoint is not yet captured in this specification \u2014 see the note on the [API reference overview](/api-reference/introduction)."
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed, or the API key lacks the required permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such resource, or it belongs to another partner.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the resource.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Credentials could not be verified right now. Retry with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "description": "Identifier of the end user the resource belongs to.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "8f14e45f-ceea-467a-9a3f-1b2c0d4e5f60"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "Identifier of the recipient to update."
+                  },
+                  "alias": {
+                    "type": "string",
+                    "description": "New label for the recipient."
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              },
+              "example": {
+                "id": "d4e5f6a7-8b9c-4d0e-1f2a-3b4c5d6e7f80",
+                "alias": "Acme Corp (updated)"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v0/recipients/{userId}/{recipientId}": {
+      "get": {
+        "tags": [
+          "Recipients"
+        ],
+        "summary": "Get recipient",
+        "description": "Returns a single recipient.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "SUCCESS",
+                        "ERROR"
+                      ],
+                      "example": "SUCCESS"
+                    },
+                    "data": {
+                      "type": [
+                        "object",
+                        "array",
+                        "null"
+                      ],
+                      "description": "Successful responses share the standard envelope. The shape of `data` for this endpoint is not yet captured in this specification \u2014 see the note on the [API reference overview](/api-reference/introduction)."
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed, or the API key lacks the required permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such resource, or it belongs to another partner.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the resource.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Credentials could not be verified right now. Retry with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "description": "Identifier of the end user the resource belongs to.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "8f14e45f-ceea-467a-9a3f-1b2c0d4e5f60"
+            }
+          },
+          {
+            "name": "recipientId",
+            "in": "path",
+            "required": true,
+            "description": "Identifier of the recipient.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "d4e5f6a7-8b9c-4d0e-1f2a-3b4c5d6e7f80"
+            }
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Recipients"
+        ],
+        "summary": "Delete recipient",
+        "description": "Soft-deletes a recipient. History is retained and the recipient stops appearing in listings.",
+        "responses": {
+          "200": {
+            "description": "Recipient deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Recipient deleted"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "SUCCESS",
+                        "ERROR"
+                      ],
+                      "example": "SUCCESS"
+                    },
+                    "data": {
+                      "type": [
+                        "object",
+                        "array",
+                        "null"
+                      ],
+                      "description": "Successful responses share the standard envelope. The shape of `data` for this endpoint is not yet captured in this specification \u2014 see the note on the [API reference overview](/api-reference/introduction)."
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed, or the API key lacks the required permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such resource, or it belongs to another partner.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the resource.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Credentials could not be verified right now. Retry with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "description": "Identifier of the end user the resource belongs to.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "8f14e45f-ceea-467a-9a3f-1b2c0d4e5f60"
+            }
+          },
+          {
+            "name": "recipientId",
+            "in": "path",
+            "required": true,
+            "description": "Identifier of the recipient.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "d4e5f6a7-8b9c-4d0e-1f2a-3b4c5d6e7f80"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v0/recipients/{userId}/all": {
+      "post": {
+        "tags": [
+          "Recipients"
+        ],
+        "summary": "List recipients",
+        "description": "Returns the user's recipients. Pass `size: 0` to return all of them in one response.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "SUCCESS",
+                        "ERROR"
+                      ],
+                      "example": "SUCCESS"
+                    },
+                    "data": {
+                      "type": [
+                        "object",
+                        "array",
+                        "null"
+                      ],
+                      "description": "Successful responses share the standard envelope. The shape of `data` for this endpoint is not yet captured in this specification \u2014 see the note on the [API reference overview](/api-reference/introduction)."
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed, or the API key lacks the required permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such resource, or it belongs to another partner.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the resource.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Credentials could not be verified right now. Retry with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "description": "Identifier of the end user the resource belongs to.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "8f14e45f-ceea-467a-9a3f-1b2c0d4e5f60"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "page": {
+                    "type": "integer",
+                    "description": "Zero-based page index."
+                  },
+                  "size": {
+                    "type": "integer",
+                    "description": "Page size. `0` returns every recipient."
+                  },
+                  "sortBy": {
+                    "type": "string",
+                    "description": "Sort expression, `field,direction`."
+                  }
+                }
+              },
+              "example": {
+                "page": 0,
+                "size": 0,
+                "sortBy": "id,asc"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v0/recipients/{userId}/supported-rails": {
+      "get": {
+        "tags": [
+          "Recipients"
+        ],
+        "summary": "List supported rails",
+        "description": "Returns the payout rails available for the user's country.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "SUCCESS",
+                        "ERROR"
+                      ],
+                      "example": "SUCCESS"
+                    },
+                    "data": {
+                      "type": [
+                        "object",
+                        "array",
+                        "null"
+                      ],
+                      "description": "Successful responses share the standard envelope. The shape of `data` for this endpoint is not yet captured in this specification \u2014 see the note on the [API reference overview](/api-reference/introduction)."
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed, or the API key lacks the required permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such resource, or it belongs to another partner.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the resource.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Credentials could not be verified right now. Retry with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "description": "Identifier of the end user the resource belongs to.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "8f14e45f-ceea-467a-9a3f-1b2c0d4e5f60"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v0/recipients/{userId}/{recipientId}/counterparty-checks": {
+      "get": {
+        "tags": [
+          "Recipients"
+        ],
+        "summary": "Get counterparty checks",
+        "description": "Returns the counterparty verification status recorded for a recipient.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "SUCCESS",
+                        "ERROR"
+                      ],
+                      "example": "SUCCESS"
+                    },
+                    "data": {
+                      "type": [
+                        "object",
+                        "array",
+                        "null"
+                      ],
+                      "description": "Successful responses share the standard envelope. The shape of `data` for this endpoint is not yet captured in this specification \u2014 see the note on the [API reference overview](/api-reference/introduction)."
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed, or the API key lacks the required permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such resource, or it belongs to another partner.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the resource.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Credentials could not be verified right now. Retry with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "description": "Identifier of the end user the resource belongs to.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "8f14e45f-ceea-467a-9a3f-1b2c0d4e5f60"
+            }
+          },
+          {
+            "name": "recipientId",
+            "in": "path",
+            "required": true,
+            "description": "Identifier of the recipient.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "d4e5f6a7-8b9c-4d0e-1f2a-3b4c5d6e7f80"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v0/accounts/{userId}": {
+      "post": {
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "Open account",
+        "description": "Opens an account for the user. Requires the `accounts` permission.",
+        "responses": {
+          "201": {
+            "description": "Account opened",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 201
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Account opened"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "SUCCESS",
+                        "ERROR"
+                      ],
+                      "example": "SUCCESS"
+                    },
+                    "data": {
+                      "type": [
+                        "object",
+                        "array",
+                        "null"
+                      ],
+                      "description": "Successful responses share the standard envelope. The shape of `data` for this endpoint is not yet captured in this specification \u2014 see the note on the [API reference overview](/api-reference/introduction)."
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed, or the API key lacks the required permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such resource, or it belongs to another partner.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the resource.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Credentials could not be verified right now. Retry with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "description": "Identifier of the end user the resource belongs to.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "8f14e45f-ceea-467a-9a3f-1b2c0d4e5f60"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "accountName": {
+                    "type": "string",
+                    "description": "Label for the account."
+                  },
+                  "currency": {
+                    "type": "string",
+                    "description": "Account currency."
+                  },
+                  "accountCategory": {
+                    "type": "string",
+                    "description": "One of `FIAT`, `CRYPTO`, or `RAMP`."
+                  }
+                },
+                "required": [
+                  "accountName",
+                  "currency",
+                  "accountCategory"
+                ]
+              },
+              "example": {
+                "accountName": "USD Wallet",
+                "currency": "AED",
+                "accountCategory": "RAMP"
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "List accounts",
+        "description": "Returns the user's accounts.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "SUCCESS",
+                        "ERROR"
+                      ],
+                      "example": "SUCCESS"
+                    },
+                    "data": {
+                      "type": [
+                        "object",
+                        "array",
+                        "null"
+                      ],
+                      "description": "Successful responses share the standard envelope. The shape of `data` for this endpoint is not yet captured in this specification \u2014 see the note on the [API reference overview](/api-reference/introduction)."
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed, or the API key lacks the required permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such resource, or it belongs to another partner.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the resource.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Credentials could not be verified right now. Retry with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "description": "Identifier of the end user the resource belongs to.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "8f14e45f-ceea-467a-9a3f-1b2c0d4e5f60"
+            }
+          },
+          {
+            "name": "listAllActive",
+            "in": "query",
+            "required": false,
+            "description": "Return only active accounts.",
+            "schema": {
+              "type": "boolean",
+              "example": true
+            }
+          }
+        ]
+      }
+    },
+    "/api/v0/accounts/{userId}/available-for-opening": {
+      "get": {
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "List accounts available for opening",
+        "description": "Returns the account types the user is still eligible to open.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "SUCCESS",
+                        "ERROR"
+                      ],
+                      "example": "SUCCESS"
+                    },
+                    "data": {
+                      "type": [
+                        "object",
+                        "array",
+                        "null"
+                      ],
+                      "description": "Successful responses share the standard envelope. The shape of `data` for this endpoint is not yet captured in this specification \u2014 see the note on the [API reference overview](/api-reference/introduction)."
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed, or the API key lacks the required permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such resource, or it belongs to another partner.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the resource.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Credentials could not be verified right now. Retry with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "description": "Identifier of the end user the resource belongs to.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "8f14e45f-ceea-467a-9a3f-1b2c0d4e5f60"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v0/accounts/{userId}/{accountId}": {
+      "get": {
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "Get account",
+        "description": "Returns one account, including its deposit instructions.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "SUCCESS",
+                        "ERROR"
+                      ],
+                      "example": "SUCCESS"
+                    },
+                    "data": {
+                      "type": [
+                        "object",
+                        "array",
+                        "null"
+                      ],
+                      "description": "Successful responses share the standard envelope. The shape of `data` for this endpoint is not yet captured in this specification \u2014 see the note on the [API reference overview](/api-reference/introduction)."
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed, or the API key lacks the required permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such resource, or it belongs to another partner.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the resource.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Credentials could not be verified right now. Retry with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "description": "Identifier of the end user the resource belongs to.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "8f14e45f-ceea-467a-9a3f-1b2c0d4e5f60"
+            }
+          },
+          {
+            "name": "accountId",
+            "in": "path",
+            "required": true,
+            "description": "Identifier of the account.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "c9d8e7f6-1a2b-4c3d-9e8f-7a6b5c4d3e2f"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v0/accounts/{userId}/{accountId}/balance": {
+      "get": {
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "Get account balance",
+        "description": "Returns the current balance of the account.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "SUCCESS",
+                        "ERROR"
+                      ],
+                      "example": "SUCCESS"
+                    },
+                    "data": {
+                      "type": [
+                        "object",
+                        "array",
+                        "null"
+                      ],
+                      "description": "Successful responses share the standard envelope. The shape of `data` for this endpoint is not yet captured in this specification \u2014 see the note on the [API reference overview](/api-reference/introduction)."
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed, or the API key lacks the required permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such resource, or it belongs to another partner.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the resource.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Credentials could not be verified right now. Retry with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "description": "Identifier of the end user the resource belongs to.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "8f14e45f-ceea-467a-9a3f-1b2c0d4e5f60"
+            }
+          },
+          {
+            "name": "accountId",
+            "in": "path",
+            "required": true,
+            "description": "Identifier of the account.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "c9d8e7f6-1a2b-4c3d-9e8f-7a6b5c4d3e2f"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v0/accounts/{userId}/{accountId}/activity": {
+      "get": {
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "Get account activity",
+        "description": "Returns the account's activity history.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "SUCCESS",
+                        "ERROR"
+                      ],
+                      "example": "SUCCESS"
+                    },
+                    "data": {
+                      "type": [
+                        "object",
+                        "array",
+                        "null"
+                      ],
+                      "description": "Successful responses share the standard envelope. The shape of `data` for this endpoint is not yet captured in this specification \u2014 see the note on the [API reference overview](/api-reference/introduction)."
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed, or the API key lacks the required permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such resource, or it belongs to another partner.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the resource.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Credentials could not be verified right now. Retry with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "description": "Identifier of the end user the resource belongs to.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "8f14e45f-ceea-467a-9a3f-1b2c0d4e5f60"
+            }
+          },
+          {
+            "name": "accountId",
+            "in": "path",
+            "required": true,
+            "description": "Identifier of the account.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "c9d8e7f6-1a2b-4c3d-9e8f-7a6b5c4d3e2f"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v0/accounts/{userId}/{accountId}/activate": {
+      "patch": {
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "Activate account",
+        "description": "Reactivates a deactivated account.",
+        "responses": {
+          "200": {
+            "description": "Account activated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Account activated"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "SUCCESS",
+                        "ERROR"
+                      ],
+                      "example": "SUCCESS"
+                    },
+                    "data": {
+                      "type": [
+                        "object",
+                        "array",
+                        "null"
+                      ],
+                      "description": "Successful responses share the standard envelope. The shape of `data` for this endpoint is not yet captured in this specification \u2014 see the note on the [API reference overview](/api-reference/introduction)."
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed, or the API key lacks the required permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such resource, or it belongs to another partner.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the resource.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Credentials could not be verified right now. Retry with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "description": "Identifier of the end user the resource belongs to.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "8f14e45f-ceea-467a-9a3f-1b2c0d4e5f60"
+            }
+          },
+          {
+            "name": "accountId",
+            "in": "path",
+            "required": true,
+            "description": "Identifier of the account.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "c9d8e7f6-1a2b-4c3d-9e8f-7a6b5c4d3e2f"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v0/accounts/{userId}/{accountId}/deactivate": {
+      "patch": {
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "Deactivate account",
+        "description": "Deactivates an account. Deactivated accounts stop accepting deposits.",
+        "responses": {
+          "200": {
+            "description": "Account deactivated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Account deactivated"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "SUCCESS",
+                        "ERROR"
+                      ],
+                      "example": "SUCCESS"
+                    },
+                    "data": {
+                      "type": [
+                        "object",
+                        "array",
+                        "null"
+                      ],
+                      "description": "Successful responses share the standard envelope. The shape of `data` for this endpoint is not yet captured in this specification \u2014 see the note on the [API reference overview](/api-reference/introduction)."
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed, or the API key lacks the required permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such resource, or it belongs to another partner.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the resource.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Credentials could not be verified right now. Retry with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "description": "Identifier of the end user the resource belongs to.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "8f14e45f-ceea-467a-9a3f-1b2c0d4e5f60"
+            }
+          },
+          {
+            "name": "accountId",
+            "in": "path",
+            "required": true,
+            "description": "Identifier of the account.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "c9d8e7f6-1a2b-4c3d-9e8f-7a6b5c4d3e2f"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v0/transactions/{userId}/pre-txn": {
+      "post": {
+        "tags": [
+          "Transactions"
+        ],
+        "summary": "Create pre-transaction",
+        "description": "Confirms a quote and returns the deposit instructions for funding the transfer. Call this after [Generate quote](/api-reference/quotes/generate-quote) and before [Submit transaction](/api-reference/transactions/submit-transaction).",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "SUCCESS",
+                        "ERROR"
+                      ],
+                      "example": "SUCCESS"
+                    },
+                    "data": {
+                      "type": [
+                        "object",
+                        "array",
+                        "null"
+                      ],
+                      "description": "Successful responses share the standard envelope. The shape of `data` for this endpoint is not yet captured in this specification \u2014 see the note on the [API reference overview](/api-reference/introduction)."
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed, or the API key lacks the required permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such resource, or it belongs to another partner.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the resource.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Credentials could not be verified right now. Retry with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "description": "Identifier of the end user the resource belongs to.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "8f14e45f-ceea-467a-9a3f-1b2c0d4e5f60"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "quoteId": {
+                    "type": "string",
+                    "description": "Quote being confirmed."
+                  },
+                  "fromAddress": {
+                    "type": "string",
+                    "description": "Wallet address the funds are sent from."
+                  },
+                  "recipientId": {
+                    "type": "string",
+                    "description": "Recipient the funds are destined for."
+                  },
+                  "transferPurposeCode": {
+                    "type": "string",
+                    "description": "Purpose-of-transfer code \u2014 see [Purpose codes](/api-reference/transactions/list-purpose-codes)."
+                  }
+                },
+                "required": [
+                  "quoteId",
+                  "recipientId"
+                ]
+              },
+              "example": {
+                "quoteId": "e5f6a7b8-9c0d-4e1f-2a3b-4c5d6e7f8091",
+                "fromAddress": "0xa0b1c2d3e4f5060708090a0b1c2d3e4f50607080",
+                "recipientId": "d4e5f6a7-8b9c-4d0e-1f2a-3b4c5d6e7f80",
+                "transferPurposeCode": "IR001"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v0/transactions/{userId}/submit": {
+      "post": {
+        "tags": [
+          "Transactions"
+        ],
+        "summary": "Submit transaction",
+        "description": "Creates the transaction and begins processing it.",
+        "responses": {
+          "201": {
+            "description": "Transaction submitted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 201
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Transaction submitted"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "SUCCESS",
+                        "ERROR"
+                      ],
+                      "example": "SUCCESS"
+                    },
+                    "data": {
+                      "type": [
+                        "object",
+                        "array",
+                        "null"
+                      ],
+                      "description": "Successful responses share the standard envelope. The shape of `data` for this endpoint is not yet captured in this specification \u2014 see the note on the [API reference overview](/api-reference/introduction)."
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed, or the API key lacks the required permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such resource, or it belongs to another partner.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the resource.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Credentials could not be verified right now. Retry with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "description": "Identifier of the end user the resource belongs to.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "8f14e45f-ceea-467a-9a3f-1b2c0d4e5f60"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nameOrAlias": {
+                    "type": "string",
+                    "description": "Your reference for the transaction."
+                  },
+                  "quoteId": {
+                    "type": "string",
+                    "description": "Quote the transaction is priced against."
+                  },
+                  "recipientId": {
+                    "type": "string",
+                    "description": "Recipient being paid."
+                  },
+                  "fundsSource": {
+                    "type": "string",
+                    "description": "Declared source of funds."
+                  },
+                  "endlTransactionMode": {
+                    "type": "string",
+                    "description": "Transfer mode, for example `STABLE_COIN_TO_FIAT`."
+                  },
+                  "transferPurposeCode": {
+                    "type": "string",
+                    "description": "Purpose-of-transfer code."
+                  }
+                },
+                "required": [
+                  "quoteId",
+                  "recipientId",
+                  "endlTransactionMode"
+                ]
+              },
+              "example": {
+                "nameOrAlias": "Invoice #42",
+                "quoteId": "e5f6a7b8-9c0d-4e1f-2a3b-4c5d6e7f8091",
+                "recipientId": "d4e5f6a7-8b9c-4d0e-1f2a-3b4c5d6e7f80",
+                "fundsSource": "SALARY",
+                "endlTransactionMode": "STABLE_COIN_TO_FIAT",
+                "transferPurposeCode": "IR001"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v0/transactions/{userId}/{txnId}": {
+      "get": {
+        "tags": [
+          "Transactions"
+        ],
+        "summary": "Get transaction",
+        "description": "Returns one transaction and its current status.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "SUCCESS",
+                        "ERROR"
+                      ],
+                      "example": "SUCCESS"
+                    },
+                    "data": {
+                      "type": [
+                        "object",
+                        "array",
+                        "null"
+                      ],
+                      "description": "Successful responses share the standard envelope. The shape of `data` for this endpoint is not yet captured in this specification \u2014 see the note on the [API reference overview](/api-reference/introduction)."
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed, or the API key lacks the required permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such resource, or it belongs to another partner.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the resource.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Credentials could not be verified right now. Retry with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "description": "Identifier of the end user the resource belongs to.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "8f14e45f-ceea-467a-9a3f-1b2c0d4e5f60"
+            }
+          },
+          {
+            "name": "txnId",
+            "in": "path",
+            "required": true,
+            "description": "Identifier of the transaction.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "f6a7b8c9-0d1e-4f2a-3b4c-5d6e7f809102"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v0/transactions/{userId}/all": {
+      "post": {
+        "tags": [
+          "Transactions"
+        ],
+        "summary": "List transactions",
+        "description": "Returns the user's transactions. Pass `size: 0` to return all of them in one response.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "SUCCESS",
+                        "ERROR"
+                      ],
+                      "example": "SUCCESS"
+                    },
+                    "data": {
+                      "type": [
+                        "object",
+                        "array",
+                        "null"
+                      ],
+                      "description": "Successful responses share the standard envelope. The shape of `data` for this endpoint is not yet captured in this specification \u2014 see the note on the [API reference overview](/api-reference/introduction)."
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed, or the API key lacks the required permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such resource, or it belongs to another partner.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the resource.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Credentials could not be verified right now. Retry with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "description": "Identifier of the end user the resource belongs to.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "8f14e45f-ceea-467a-9a3f-1b2c0d4e5f60"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "page": {
+                    "type": "integer",
+                    "description": "Zero-based page index."
+                  },
+                  "size": {
+                    "type": "integer",
+                    "description": "Page size. `0` returns every transaction."
+                  },
+                  "sortBy": {
+                    "type": "string",
+                    "description": "Sort expression, `field,direction`."
+                  },
+                  "dateRange": {
+                    "type": "string",
+                    "description": "Window to filter by, for example `ALL_TIME`."
+                  }
+                }
+              },
+              "example": {
+                "page": 0,
+                "size": 0,
+                "sortBy": "id,asc",
+                "dateRange": "ALL_TIME"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v0/transactions/{userId}/metadata": {
+      "get": {
+        "tags": [
+          "Transactions"
+        ],
+        "summary": "Get transaction metadata",
+        "description": "Returns summary metadata for the user's transactions, such as balances and counts.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "SUCCESS",
+                        "ERROR"
+                      ],
+                      "example": "SUCCESS"
+                    },
+                    "data": {
+                      "type": [
+                        "object",
+                        "array",
+                        "null"
+                      ],
+                      "description": "Successful responses share the standard envelope. The shape of `data` for this endpoint is not yet captured in this specification \u2014 see the note on the [API reference overview](/api-reference/introduction)."
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed, or the API key lacks the required permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such resource, or it belongs to another partner.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the resource.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Credentials could not be verified right now. Retry with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "description": "Identifier of the end user the resource belongs to.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "8f14e45f-ceea-467a-9a3f-1b2c0d4e5f60"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v0/transactions/purpose-codes": {
+      "get": {
+        "tags": [
+          "Transactions"
+        ],
+        "summary": "List purpose codes",
+        "description": "Returns the purpose-of-transfer codes accepted on transfers.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "SUCCESS",
+                        "ERROR"
+                      ],
+                      "example": "SUCCESS"
+                    },
+                    "data": {
+                      "type": [
+                        "object",
+                        "array",
+                        "null"
+                      ],
+                      "description": "Successful responses share the standard envelope. The shape of `data` for this endpoint is not yet captured in this specification \u2014 see the note on the [API reference overview](/api-reference/introduction)."
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed, or the API key lacks the required permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such resource, or it belongs to another partner.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the resource.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Credentials could not be verified right now. Retry with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "relation",
+            "in": "query",
+            "required": false,
+            "description": "Restrict results to one relation type.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v0/transactions/{userId}/invoice-upload": {
+      "post": {
+        "tags": [
+          "Transactions"
+        ],
+        "summary": "Upload invoice",
+        "description": "Attaches one or more invoice files to the user's transaction record. Send the files as `multipart/form-data` under the `file` key.",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "description": "Identifier of the end user the resource belongs to.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "8f14e45f-ceea-467a-9a3f-1b2c0d4e5f60"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "array",
+                    "description": "One or more invoice files.",
+                    "items": {
+                      "type": "string",
+                      "format": "binary"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Invoice uploaded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Invoice uploaded"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "SUCCESS",
+                        "ERROR"
+                      ],
+                      "example": "SUCCESS"
+                    },
+                    "data": {
+                      "type": [
+                        "object",
+                        "array",
+                        "null"
+                      ],
+                      "description": "Successful responses share the standard envelope. The shape of `data` for this endpoint is not yet captured in this specification \u2014 see the note on the [API reference overview](/api-reference/introduction)."
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed, or the API key lacks the required permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such resource, or it belongs to another partner.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the resource.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Credentials could not be verified right now. Retry with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "apiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-KEY",
+        "description": "Your partner API key."
+      },
+      "apiSecret": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-SECRET",
+        "description": "Your partner API secret."
+      }
+    },
+    "schemas": {
+      "FieldError": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "VALIDATION_ERROR"
+          },
+          "message": {
+            "type": "string",
+            "example": "must not be blank"
+          },
+          "field": {
+            "type": "string",
+            "example": "sourceAmount"
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "example": 400
+          },
+          "message": {
+            "type": "string",
+            "example": "Validation failed"
+          },
+          "status": {
+            "type": "string",
+            "example": "ERROR"
+          },
+          "data": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "example": null
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldError"
+            }
+          }
+        }
+      }
+    },
+    "responses": {}
+  }
+}

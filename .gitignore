@@ -1,0 +1,15 @@
+# macOS
+.DS_Store
+
+# Editors
+.vscode/
+.idea/
+
+# Node
+node_modules/
+.mintlify/
+
+# Source material for the docs — NOT for publication.
+# Contains the Postman collection for the internal admin API
+# (/api/v1/internal/**, incl. API-key generation and fee config).
+Documents to be updated/
